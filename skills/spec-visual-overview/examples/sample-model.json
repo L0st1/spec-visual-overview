@@ -1,0 +1,210 @@
+{
+  "title": "订单导出异步任务与幂等令牌升级",
+  "changeId": "async-order-export-jobs",
+  "goal": "将同步阻塞的大表订单导出升级为基于幂等指纹的异步分片流式导出，消除网关 30 秒超时与重复点击打满连接池风险。",
+  "impactSummary": {
+    "storageAndContract": "新增 export_jobs 状态表；下线旧版同步直出接口（原 orders 主表零改动）"
+  },
+  "defaultNodeId": "export-ctrl",
+  "layers": [
+    {
+      "id": "layer-ui",
+      "title": "第 1 层 · 管理端可观测页面层",
+      "hint": "用户触发与进度感知",
+      "columns": 2,
+      "nodes": [
+        {
+          "id": "order-list-ui",
+          "title": "订单筛选与分页列表页",
+          "subtitle": "多维检索条件编排与列表只读浏览",
+          "status": "unchanged",
+          "upstream": [],
+          "downstream": ["query-ctrl", "export-drawer-ui"],
+          "inspector": {
+            "summary": "既有订单列表主视图，负责组装筛选参数快照。",
+            "points": ["保持既有筛选条件序列化格式不变，直接复用于异步导出请求"],
+            "exactLayer": {
+              "files": ["src/pages/orders/OrderListPage.vue"]
+            }
+          }
+        },
+        {
+          "id": "export-drawer-ui",
+          "title": "异步导出任务进度抽屉",
+          "subtitle": "提交导出令牌 · 实时进度轮询 · 一键下载临时制品",
+          "status": "modified",
+          "statusLabel": "~改为异步抽屉",
+          "upstream": ["order-list-ui"],
+          "downstream": ["export-ctrl", "obj-store"],
+          "inspector": {
+            "summary": "由原先同步转圈等待改造为非阻塞的导出任务状态抽屉。",
+            "deltaTitle": "🟡 前端交互改造效果",
+            "deltaDetail": "点击导出后立即打开抽屉展示排队/分片进度百分比，完成后弹出 24h 签名下载按钮，期间可自由切换页面。",
+            "points": ["轮询间隔 2 秒，进入终态（成功/失败）立即停止轮询"],
+            "exactLayer": {
+              "files": ["src/pages/orders/OrderExportDrawer.vue"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "layer-api",
+      "title": "第 2 层 · 交易中心 API 控制与后台工作器",
+      "hint": "幂等拦截 · 游标流式分片",
+      "columns": 3,
+      "nodes": [
+        {
+          "id": "query-ctrl",
+          "title": "订单分页查询控制器",
+          "subtitle": "在线毫秒级分页查询服务",
+          "status": "unchanged",
+          "upstream": ["order-list-ui"],
+          "downstream": ["order-db"],
+          "inspector": {
+            "summary": "既有在线列表查询端点，与导出链路连接池隔离。",
+            "points": ["不改动在线列表查询 SQL 与缓存策略"],
+            "exactLayer": {
+              "contracts": ["GET /api/v1/orders"]
+            }
+          }
+        },
+        {
+          "id": "export-ctrl",
+          "title": "异步导出幂等控制器",
+          "subtitle": "5 分钟同条件指纹复用 · 任务登记与进度查询",
+          "status": "added",
+          "statusLabel": "+新增幂等控制",
+          "upstream": ["export-drawer-ui"],
+          "downstream": ["export-worker", "order-db"],
+          "submap": {
+            "buttonText": "展开幂等判定与并发限流子规则",
+            "title": "异步导出控制器内部校验分支",
+            "columns": 2,
+            "groups": [
+              {
+                "title": "指纹幂等复用规则",
+                "status": "added",
+                "items": [
+                  "对筛选条件规范化排序后计算 SHA-256 指纹",
+                  "5 分钟窗口内命中活跃或成功任务直接返回既有 jobId",
+                  "消除用户焦急连点导致的重复大表扫描"
+                ]
+              },
+              {
+                "title": "安全与废弃路由守护",
+                "status": "modified",
+                "items": [
+                  "单用户并发活跃任务上限 3 个，超限返回 429",
+                  "旧版同步导出 GET /api/v1/orders/export-csv 返回 410 Gone"
+                ]
+              }
+            ]
+          },
+          "inspector": {
+            "summary": "负责对筛选快照计算幂等指纹，拦截重复点击并派发后台任务。",
+            "deltaTitle": "🟢 新增幂等与调度接口",
+            "deltaDetail": "5 分钟窗口内相同筛选条件直接返回既有 jobId（零重复建任务）；返回 202 Accepted。",
+            "points": [
+              "单用户并发活跃导出任务上限 3 个，超限返回 429",
+              "旧版同步导出路由统一返回 410 Gone"
+            ],
+            "exactLayer": {
+              "files": ["backend/orders/export_controller.py"],
+              "contracts": ["POST /api/v2/orders/exports", "GET /api/v2/orders/exports/{jobId}"]
+            }
+          }
+        },
+        {
+          "id": "export-worker",
+          "title": "游标分片流式导出工作器",
+          "subtitle": "每批 2000 行恒定低内存拉取 · 流式写 CSV 上传",
+          "status": "added",
+          "statusLabel": "+新增后台工作器",
+          "upstream": ["export-ctrl"],
+          "downstream": ["order-db", "obj-store"],
+          "inspector": {
+            "summary": "独立后台进程，使用主键游标从只读从库分批读取并流式写入对象存储。",
+            "deltaTitle": "🟢 新增恒定内存流式导出与孤儿恢复",
+            "deltaDetail": "百万行导出内存峰值稳定在 40MB 以内；支持 heartbeat 超时孤儿任务自动重入队列（最多重试 2 次）。",
+            "points": ["每完成一个分片更新已导出行数与心跳时间"],
+            "exactLayer": {
+              "files": ["backend/workers/order_export_worker.py"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "layer-storage",
+      "title": "第 3 层 · 轻量化数据与制品底座",
+      "hint": "主从读写隔离 · 临时制品自动过期",
+      "columns": 2,
+      "dashed": true,
+      "nodes": [
+        {
+          "id": "order-db",
+          "title": "交易只读从库与任务状态表",
+          "subtitle": "orders 既有只读从库 + 新增 export_jobs 台账表",
+          "status": "modified",
+          "statusLabel": "~新增任务表",
+          "upstream": ["query-ctrl", "export-ctrl", "export-worker"],
+          "downstream": [],
+          "inspector": {
+            "summary": "复用只读从库执行游标扫描，主库仅记录轻量任务状态行。",
+            "deltaTitle": "🟡 新增 export_jobs 状态表",
+            "deltaDetail": "记录 job_id、query_fingerprint、status、progress_pct、heartbeat_at 与 download_key。",
+            "points": ["既有 orders 表结构与索引零改动"],
+            "exactLayer": {
+              "files": ["migrations/018_create_export_jobs.sql"]
+            }
+          }
+        },
+        {
+          "id": "obj-store",
+          "title": "对象存储临时下载桶",
+          "subtitle": "存放流式 CSV 制品 · 签发短期下载凭证并 24h 清理",
+          "status": "unchanged",
+          "upstream": ["export-worker", "export-drawer-ui"],
+          "downstream": [],
+          "inspector": {
+            "summary": "复用既有私有对象存储桶与生命周期过期策略。",
+            "points": ["下载链接有效期 15 分钟，桶对象 24 小时自动淘汰"],
+            "exactLayer": {
+              "contracts": ["S3 Presigned GET (TTL 900s)"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow-export",
+      "label": "① 改后：幂等派发与流式导出主链路",
+      "summary": "用户发起导出后经指纹去重、后台游标分片写出并生成临时签名下载链接的完整闭环。",
+      "steps": [
+        { "nodeId": "order-list-ui", "badge": "① 选定筛选条件", "note": "在列表页组合时间与状态筛选条件并点击导出" },
+        { "nodeId": "export-drawer-ui", "badge": "② 打开进度抽屉", "note": "非阻塞唤起导出抽屉，提交筛选快照" },
+        { "nodeId": "export-ctrl", "badge": "③ 指纹幂等登记", "note": "5 分钟同条件直接复用任务，否则新建 pending 任务返回 202" },
+        { "nodeId": "export-worker", "badge": "④ 游标流式分片", "note": "每批 2000 行扫描只读从库并流式上传 CSV" },
+        { "nodeId": "obj-store", "badge": "⑤ 签发链接下载", "note": "抽屉轮询到 100% 后通过短效签名直连对象存储下载" }
+      ]
+    },
+    {
+      "id": "flow-dedup",
+      "label": "② 改后：重复点击幂等拦截流",
+      "summary": "连续多次点击导出或刷新页面后重点时，零重复扫描数据库。",
+      "steps": [
+        { "nodeId": "export-drawer-ui", "badge": "① 重复点击导出", "note": "同一筛选条件下用户再次点击导出" },
+        { "nodeId": "export-ctrl", "badge": "② 命中既有指纹", "note": "查出 5 分钟内活跃或已完成的同指纹任务，直接返回原 jobId" },
+        { "nodeId": "order-db", "badge": "③ 零额外大表扫描", "note": "仅执行一次主键/唯一索引点查，保护从库连接池" }
+      ]
+    }
+  ],
+  "governance": {
+    "nonGoals": ["本期不支持自定义列拖拽模板与定时邮件推送"],
+    "risks": ["Worker 进程异常重启 → 基于 heartbeat_at 超时扫描自动回收孤儿任务重跑"],
+    "decisions": ["当前方案无待决分叉，可直接审阅并投入实施。"]
+  }
+}

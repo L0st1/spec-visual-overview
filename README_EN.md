@@ -1,0 +1,79 @@
+# Spec Visual Overview
+
+**Compile dense, multi-file Spec / RFC / OpenSpec change directories into a low-cognitive-load, zero-dependency interactive layered architecture explorer (`overview.html`).**
+
+[简体中文](./README.md) · **English** · [Live Interactive Demo (via GitHub Pages)](https://l0st1.github.io/spec-visual-overview/)
+
+---
+
+## Why This Skill?
+
+AI coding agents write long specs far faster than humans can review them—and traditional static Mermaid / PlantUML box-and-arrow diagrams still cause severe reading fatigue once a system exceeds 10 nodes:
+- **Spaghetti crossing arrows** force your eyes to trace tangled lines.
+- **Overstuffed boxes** cram file paths and paragraphs into tiny nodes.
+- **Zero visual focus** makes it hard to tell what a change **actually adds** versus what stays unchanged.
+
+**Spec Visual Overview** replaces static box walls with a crisp interactive architecture presentation:
+- **No-Crossed-Arrows Layered Bento Grid**: Clean architectural layers (`3–5` tiers); hover any module to spotlight its direct `⬆ Upstream` and `⬇ Downstream` neighbors while dimming unrelated noise.
+- **Full Architecture + One-Click Delta Spotlight**: See the complete system panorama at a glance, or click **Delta Spotlight** to dim unchanged baseline modules and focus strictly on `+Added` and `~Modified` components.
+- **Step-by-Step Post-Change Story Flows**: Walk through `2–4` post-change runtime flows step by step (`① → ② → ③`) using buttons or `←` / `→` arrow keys.
+- **Inline Drill-Down Submaps**: Keep the top-level canvas under `6–14` cards; expand complex sub-workflows inline on demand.
+- **Sticky Exact-Layer Inspector**: Canvas cards act strictly as clean signposts (`title <= 24 chars`); detailed responsibilities, post-change effects, file paths, and API/schema contracts live cleanly in the right-hand inspector.
+- **100% Zero-Dependency Single HTML File**: Requires only Node.js >= 18 (zero `npm install`, zero external CDNs). Works completely offline, auto-adapts light/dark themes, and embeds its JSON source model for lossless incremental updates.
+
+---
+
+## Installation
+
+Works with **Antigravity, Claude Code, Codex, Cursor, Windsurf**, and any agent supporting the open `SKILL.md` standard.
+
+### Option 1: Install via `npx skills` (Recommended)
+
+```bash
+npx skills add L0st1/spec-visual-overview
+```
+
+### Option 2: Install as an Antigravity Plugin
+
+```bash
+agy plugin install https://github.com/L0st1/spec-visual-overview.git
+```
+
+### Option 3: Copy Manually
+
+Copy `skills/spec-visual-overview/` into either:
+- **Project-scoped**: `<your-repo>/.agents/skills/spec-visual-overview/`
+- **Global**: `~/.gemini/config/skills/spec-visual-overview/` (or your agent's global skills folder)
+
+---
+
+## Usage
+
+Once installed, simply ask your coding agent inside any repository:
+
+- *"Use `spec-visual-overview` to generate an interactive architecture `overview.html` for the current change."*
+- *"Visualize the full architecture and post-change additions for `openspec/changes/my-feature`."*
+- *"Extract the model from the existing `overview.html` and refresh it with our revised spec."*
+
+### Standalone CLI (Zero Dependencies)
+
+```bash
+# Compile a JSON architecture model into a self-contained overview.html
+node skills/spec-visual-overview/scripts/build_overview.mjs \
+  skills/spec-visual-overview/examples/sample-model.json \
+  --out ./overview.html
+
+# Lint cognitive-load guardrails, neighbor graph integrity, and story flows
+node skills/spec-visual-overview/scripts/lint_overview.mjs ./overview.html --format json
+
+# Extract the embedded JSON model back out of an existing overview.html
+node skills/spec-visual-overview/scripts/build_overview.mjs \
+  --extract ./overview.html \
+  --out ./model.json
+```
+
+---
+
+## License
+
+[MIT](./LICENSE) © 2026 L0st1
