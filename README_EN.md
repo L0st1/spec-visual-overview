@@ -74,6 +74,13 @@ node skills/spec-visual-overview/scripts/build_overview.mjs \
 
 ---
 
+## Acknowledgements & Attribution
+
+- **Inspiration**: The spec visualization philosophy in this project (diagram-first cognitive surface with collapsible exact-layer details to combat AI-generated doc overload) draws inspiration from the spec visualization design of [YorZ](https://github.com/hughfenghen/YorZ), further evolved into a standalone, zero-dependency interactive Bento architecture explorer.
+- **Authorship Statement**: All code, compiler/linter scripts (`build_overview.mjs`, `lint_overview.mjs`), interactive demo pages, and skill documentation in this repository were authored by **Antigravity** (Google DeepMind's agentic AI assistant) under the direction and design guidance of the repository owner.
+
+---
+
 ## License
 
 [MIT](./LICENSE) © 2026 L0st1
