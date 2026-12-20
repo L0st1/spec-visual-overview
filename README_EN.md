@@ -2,7 +2,7 @@
 
 **Compile dense, multi-file Spec / RFC / OpenSpec change directories into a low-cognitive-load, zero-dependency interactive layered architecture explorer (`overview.html`).**
 
-[简体中文](./README.md) · **English** · [Live Interactive Demo (via GitHub Pages)](https://l0st1.github.io/spec-visual-overview/)
+[简体中文](./README.md) · **English** · [Live Interactive Demo](https://l0st1.github.io/spec-visual-overview/docs/)
 
 ---
 

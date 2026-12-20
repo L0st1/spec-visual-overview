@@ -2,7 +2,7 @@
 
 **把冗长、多文件的 Spec / RFC / OpenSpec 变更文档，一键编译为低认知负荷、零外部依赖的交互式分层架构审阅视图 `overview.html`。**
 
-**简体中文** · [English](./README_EN.md) · [在线交互 Demo（开启 GitHub Pages 后生效）](https://l0st1.github.io/spec-visual-overview/)
+**简体中文** · [English](./README_EN.md) · [在线交互 Demo](https://l0st1.github.io/spec-visual-overview/docs/)
 
 ---
 
