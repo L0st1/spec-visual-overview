@@ -76,7 +76,11 @@ node skills/spec-visual-overview/scripts/build_overview.mjs \
 
 ## Acknowledgements & Attribution
 
-- **Inspiration**: The spec visualization philosophy in this project (diagram-first cognitive surface with collapsible exact-layer details to combat AI-generated doc overload) draws inspiration from the spec visualization design of [YorZ](https://github.com/hughfenghen/YorZ), further evolved into a standalone, zero-dependency interactive Bento architecture explorer.
+- **Inspirations & References**:
+  - **[YorZ](https://github.com/hughfenghen/YorZ)**: Inspired the spec visualization philosophy—diagram-first cognitive surfaces with collapsible exact-layer details and mandatory post-write structural linting to combat AI-generated doc overload.
+  - **[C4 Model](https://c4model.com/) & [LikeC4](https://github.com/likec4/likec4)**: Inspired the layered architecture map, on-demand inline drill-down, and upstream/downstream relationship highlighting to keep top-level cognitive load low.
+  - **[IcePanel](https://icepanel.io/) (Flows concept)**: Inspired the step-by-step story flow spotlight that dims unrelated background modules while walking through post-change execution paths.
+  - **[Agent Skills Open Standard](https://agentskills.io/)**: Follows the standard progressive-disclosure `SKILL.md` package structure for cross-agent portability.
 - **Authorship Statement**: All code, compiler/linter scripts (`build_overview.mjs`, `lint_overview.mjs`), interactive demo pages, and skill documentation in this repository were authored by **Antigravity** (Google DeepMind's agentic AI assistant) under the direction and design guidance of the repository owner.
 
 ---

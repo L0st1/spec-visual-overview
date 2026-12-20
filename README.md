@@ -114,7 +114,11 @@ spec-visual-overview/
 
 ## 致谢与声明
 
-- **设计启发**：本项目的 Spec 可视化审阅思路（「表层图优先、精确信息折叠」、用图形升维缓解 AI 时代文档过载）借鉴自开源项目 [YorZ](https://github.com/hughfenghen/YorZ) 的 Spec 可视化实践，在此基础上进一步演化为独立零依赖的交互式分层便当盒地图（Bento Grid + 聚光灯故事流 + 右侧检视器）。
+- **设计启发与参考**：
+  - **[YorZ](https://github.com/hughfenghen/YorZ)**：借鉴其 Spec 可视化理念——「表层认知图优先、精确信息折叠」与写后强制结构校验，用于缓解 AI 时代长文档信息过载。
+  - **[C4 Model](https://c4model.com/) & [LikeC4](https://github.com/likec4/likec4)**：借鉴其分层架构地图、按需原地展开下钻（Drill-down）与上下游关联高亮的设计思路，避免首屏一次性堆砌过多底层细节。
+  - **[IcePanel](https://icepanel.io/)（Flows 交互理念）**：借鉴其以业务故事流聚光灯（Flow Spotlight）逐步点亮链路、自动退暗无关背景模块的导览体验。
+  - **[Agent Skills 开放规范](https://agentskills.io/)**：遵循标准 `SKILL.md` 渐进式披露目录结构，兼容主流 Coding Agent 一键安装复用。
 - **代码编写声明**：本仓库的全部代码、编译/校验脚本（`build_overview.mjs`、`lint_overview.mjs`）、交互式演示页面及技能文档均由 **Antigravity**（Google DeepMind AI 编程助手）在作者的需求指导与方案设计下编写生成。
 
 ---
