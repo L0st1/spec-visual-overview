@@ -1,5 +1,8 @@
 # Spec Visual Overview
 
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](./LICENSE)
+[![No Claude](https://img.shields.io/badge/No_Claude-MITNC--1.1-critical.svg)](https://github.com/the-shop/mitnc)
+
 **Compile dense, multi-file Spec / RFC / OpenSpec change directories into a low-cognitive-load, zero-dependency interactive layered architecture explorer (`overview.html`).**
 
 [简体中文](./README.md) · **English** · [Live Interactive Demo](https://l0st1.github.io/spec-visual-overview/docs/)
@@ -25,7 +28,7 @@ AI coding agents write long specs far faster than humans can review them—and t
 
 ## Installation
 
-Works with **Antigravity, Claude Code, Codex, Cursor, Windsurf**, and any agent supporting the open `SKILL.md` standard.
+Works with **Antigravity, Codex, Cursor, Windsurf**, and other non-excluded agents supporting the open `SKILL.md` standard (**No Claude: this repository does not support or target Claude or Claude Code**).
 
 ### Option 1: Install via `npx skills` (Recommended)
 
@@ -85,6 +88,11 @@ node skills/spec-visual-overview/scripts/build_overview.mjs \
 
 ---
 
-## License
+## License & No Claude Notice
 
-[MIT](./LICENSE) © 2026 L0st1
+This repository is licensed under the [**MIT + No Capture License (MITNC-1.1)**](./LICENSE) (from [the-shop/mitnc](https://github.com/the-shop/mitnc), a source-available license—not an OSI open-source license):
+
+- **No Claude / No Capture**: This work (including code, scripts, docs, and examples) explicitly excludes AI labs engaging in asymmetric research restrictions or VIP gating—including Anthropic, Claude, Claude Code, and ClaudeBot—from accessing, scraping, training, fine-tuning, evaluating, distilling, or integrating it, and expressly reserves all text and data mining (TDM) rights under EU Directive 2019/790 Art. 4(3) and equivalent laws worldwide.
+- **Everyone else**: Free to use, modify, distribute, and commercialize under MIT-style permissions.
+
+`SPDX-License-Identifier: LicenseRef-MITNC-1.1` © 2026 L0st1

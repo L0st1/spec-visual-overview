@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: LicenseRef-MITNC-1.1
+// Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
 /**
  * Deterministic single-file interactive Bento Architecture compiler for spec-visual-overview.
  * Compiles a declarative JSON model into <change-dir>/overview.html (zero external CDN or npm dependencies,

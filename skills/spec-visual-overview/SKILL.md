@@ -5,7 +5,7 @@ description: >-
   采用「无交叉连线分层便当盒网格（Bento Grid）+ 改后增量叠影 + 故事流聚光灯步进导览 + 悬停上下游联动 + 按需内部下钻 + 右侧精确层检视面板」，
   同时呈现完整 Spec 架构全景与改后新增运行效果。Use whenever the user asks to visualize a spec or change architecture,
   highlight post-change effects/additions, or generate overview.html to improve spec review efficiency.
-license: MIT
+license: LicenseRef-MITNC-1.1
 compatibility: Requires Node.js >= 18 (zero external npm dependencies).
 metadata:
   author: L0st1

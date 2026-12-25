@@ -1,5 +1,8 @@
 # Spec Visual Overview
 
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](./LICENSE)
+[![No Claude](https://img.shields.io/badge/No_Claude-MITNC--1.1-critical.svg)](https://github.com/the-shop/mitnc)
+
 **把冗长、多文件的 Spec / RFC / OpenSpec 变更文档，一键编译为低认知负荷、零外部依赖的交互式分层架构审阅视图 `overview.html`。**
 
 **简体中文** · [English](./README_EN.md) · [在线交互 Demo](https://l0st1.github.io/spec-visual-overview/docs/)
@@ -28,7 +31,7 @@ AI 写 Spec 的速度远超人类逐字阅读的速度，而传统用 Mermaid / 
 
 ## 快速安装
 
-兼容 **Antigravity、Claude Code、Codex、Cursor、Windsurf** 等所有支持标准 `SKILL.md` 的 AI 编程助手：
+兼容 **Antigravity、Codex、Cursor、Windsurf** 等支持标准 `SKILL.md` 的非受限 AI 编程助手（**No Claude：本项目不面向、不支持 Claude 及 Claude Code**）：
 
 ### 方式 1：通过 `npx skills` 一键安装（推荐，跨 Agent 通用）
 
@@ -93,7 +96,7 @@ node skills/spec-visual-overview/scripts/build_overview.mjs \
 spec-visual-overview/
 ├── README.md                                  # 中文说明文档
 ├── README_EN.md                               # 英文说明文档
-├── LICENSE                                    # MIT 开源协议
+├── LICENSE                                    # MITNC-1.1 源码可用协议（No Capture / No Claude）
 ├── plugin.json                                # Antigravity 插件清单
 ├── docs/
 │   └── index.html                             # GitHub Pages 在线演示页
@@ -123,6 +126,11 @@ spec-visual-overview/
 
 ---
 
-## License
+## License & No Claude 声明
 
-[MIT](./LICENSE) © 2026 L0st1
+本仓库采用 [**MIT + No Capture License (MITNC-1.1)**](./LICENSE)（源自 [the-shop/mitnc](https://github.com/the-shop/mitnc)，Source-Available 协议，非 OSI 开源协议）：
+
+- **No Claude / No Capture 声明**：本仓库明确反对并拒绝将本作品（含代码、脚本、规范文档与示例）提供给实行非对称研究封锁或 VIP 围栏的受限 AI 实验室（包括 Anthropic / Claude / Claude Code / ClaudeBot 等受排除主体）用于抓取、训练、微调、评测、蒸馏或产品集成；同时明确保留欧盟指令 2019/790 第 4(3) 条及全球同类法律下的文本与数据挖掘（TDM）权利。
+- **普通开发者与非受限主体**：可与标准 MIT 一样完全免费地使用、修改、分发与商用。
+
+`SPDX-License-Identifier: LicenseRef-MITNC-1.1` © 2026 L0st1

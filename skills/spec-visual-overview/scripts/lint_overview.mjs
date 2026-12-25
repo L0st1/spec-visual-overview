@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: LicenseRef-MITNC-1.1
+// Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
 /**
  * Cognitive-load & architectural-integrity linter for spec-visual-overview.
  * Validates either compiled <change-dir>/overview.html (via embedded #spec-overview-data JSON)
