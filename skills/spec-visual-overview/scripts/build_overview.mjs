@@ -301,7 +301,10 @@ function generateHtml(model) {
 
     .svo-grid { display: grid; gap: 9px; grid-template-columns: minmax(0, 1fr); }
     @media (min-width: 620px) {
-      .svo-grid--cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .svo-grid--cols-2,
+      .svo-grid--cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1180px) {
       .svo-grid--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
@@ -334,18 +337,54 @@ function generateHtml(model) {
 
     .svo-card-top {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      min-width: 0;
     }
-    .svo-card-title { font-size: 13px; font-weight: 600; line-height: 1.35; }
-    .svo-card-badges { display: flex; flex-wrap: wrap; gap: 4px; flex-shrink: 0; }
+    .svo-card-title {
+      width: 100%;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    .svo-card-badges { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+    .svo-card-badges:empty { display: none; }
+    .svo-hover-rel {
+      position: absolute;
+      top: -9px;
+      right: 8px;
+      z-index: 4;
+      pointer-events: none;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: var(--card, var(--svo-card));
+      border: 1px solid var(--primary, var(--svo-primary));
+      color: var(--primary, var(--svo-primary));
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.12s ease;
+    }
+    .svo-hover-rel.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
     .svo-tag {
       font-size: 11px;
       font-weight: 600;
       padding: 1px 6px;
       border-radius: 4px;
       white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .svo-tag--added { background: rgba(22, 163, 74, 0.15); color: #15803d; border: 1px solid rgba(22, 163, 74, 0.45); }
     .svo-tag--modified { background: rgba(217, 119, 6, 0.15); color: #b45309; border: 1px solid rgba(217, 119, 6, 0.45); }
@@ -762,6 +801,11 @@ ${safeJson}
           top.appendChild(badgeWrap);
           card.appendChild(top);
 
+          const hoverRel = document.createElement("span");
+          hoverRel.className = "svo-hover-rel";
+          hoverRel.setAttribute("aria-hidden", "true");
+          card.appendChild(hoverRel);
+
           const sub = document.createElement("p");
           sub.className = "svo-card-sub";
           sub.textContent = node.subtitle || "";
@@ -805,7 +849,7 @@ ${safeJson}
           });
 
           grid.appendChild(card);
-          cardElements.set(node.id, { card, badgeWrap });
+          cardElements.set(node.id, { card, badgeWrap, hoverRel });
         });
 
         sec.appendChild(grid);
@@ -997,7 +1041,33 @@ ${safeJson}
           (activeStep.badge ? activeStep.badge + "：" : "") + (activeStep.note || "");
       }
 
-      function refreshCanvas() {
+        let lastBadgeModeKey = null;
+        function syncCardBadges(activeFlow, flowStepMap) {
+          const modeKey = currentMode;
+          if (lastBadgeModeKey === modeKey) return;
+          lastBadgeModeKey = modeKey;
+          cardElements.forEach(({ badgeWrap }, id) => {
+            const node = nodeMap.get(id);
+            const st = node.status || "unchanged";
+            badgeWrap.innerHTML = "";
+            const addTag = (cls, txt) => {
+              if (!txt) return;
+              const sp = document.createElement("span");
+              sp.className = "svo-tag " + cls;
+              sp.textContent = txt;
+              badgeWrap.appendChild(sp);
+            };
+            if (activeFlow && flowStepMap.has(id)) {
+              addTag("svo-tag--step", flowStepMap.get(id));
+            }
+            const deltaTxt = defaultStatusBadgeText(node);
+            if (deltaTxt && st !== "unchanged") {
+              addTag("svo-tag--" + st, deltaTxt);
+            }
+          });
+        }
+
+        function refreshCanvas() {
         flowBar.querySelectorAll(".svo-flow-btn").forEach((btn) => {
           btn.classList.toggle("is-active", btn.getAttribute("data-mode") === currentMode);
         });
@@ -1014,34 +1084,34 @@ ${safeJson}
           });
         }
 
+        syncCardBadges(activeFlow, flowStepMap);
+
         const hoverNode = hoveredNodeId ? nodeMap.get(hoveredNodeId) : null;
         const hoverUp = new Set(hoverNode ? (hoverNode.upstream || []) : []);
         const hoverDown = new Set(hoverNode ? (hoverNode.downstream || []) : []);
 
-        cardElements.forEach(({ card, badgeWrap }, id) => {
+        cardElements.forEach(({ card, hoverRel }, id) => {
           const node = nodeMap.get(id);
           const st = node.status || "unchanged";
           card.classList.toggle("is-selected", id === selectedNodeId);
 
-          badgeWrap.innerHTML = "";
-          const addTag = (cls, txt) => {
-            if (!txt) return;
-            const sp = document.createElement("span");
-            sp.className = "svo-tag " + cls;
-            sp.textContent = txt;
-            badgeWrap.appendChild(sp);
-          };
-
-          if (activeFlow && flowStepMap.has(id)) {
-            addTag("svo-tag--step", flowStepMap.get(id));
-          } else if (hoverNode && id !== hoveredNodeId) {
-            if (hoverUp.has(id)) addTag("svo-tag--rel", "⬆ 上游");
-            if (hoverDown.has(id)) addTag("svo-tag--rel", "⬇ 下游");
-          }
-
-          const deltaTxt = defaultStatusBadgeText(node);
-          if (deltaTxt && st !== "unchanged") {
-            addTag("svo-tag--" + st, deltaTxt);
+          if (!activeFlow && hoverNode && id !== hoveredNodeId) {
+            const isUp = hoverUp.has(id);
+            const isDown = hoverDown.has(id);
+            if (isUp && isDown) {
+              hoverRel.textContent = "⇅ 上下游";
+              hoverRel.classList.add("is-visible");
+            } else if (isUp) {
+              hoverRel.textContent = "⬆ 上游";
+              hoverRel.classList.add("is-visible");
+            } else if (isDown) {
+              hoverRel.textContent = "⬇ 下游";
+              hoverRel.classList.add("is-visible");
+            } else {
+              hoverRel.classList.remove("is-visible");
+            }
+          } else {
+            hoverRel.classList.remove("is-visible");
           }
 
           let dimmed = false;

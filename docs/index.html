@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spec Visual Overview · 在线交互演示</title>
+  <title>订单导出异步任务与幂等令牌升级 · 交互式架构审阅</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -99,6 +99,7 @@
       color: var(--primary-foreground, var(--svo-primary-fg));
     }
 
+    /* Goal & Four-State Summary Bar */
     .svo-goal-box {
       display: flex;
       flex-wrap: wrap;
@@ -112,7 +113,11 @@
       font-size: 12.5px;
     }
     .svo-goal-text { flex: 1 1 360px; min-width: 0; }
-    .svo-goal-meta { color: var(--muted-foreground, var(--svo-muted)); font-size: 12px; margin-top: 2px; }
+    .svo-goal-meta {
+      color: var(--muted-foreground, var(--svo-muted));
+      font-size: 12px;
+      margin-top: 2px;
+    }
     .svo-stat-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .svo-pill {
       display: inline-flex;
@@ -132,9 +137,17 @@
     body[data-standalone="dark"] .svo-pill--modified { color: #fbbf24; }
     body[data-standalone="dark"] .svo-pill--removed { color: #f87171; }
 
-    .svo-flow-bar { display: flex; align-items: center; gap: 7px; overflow-x: auto; padding-bottom: 3px; }
+    /* Flow Spotlight Tabs */
+    .svo-flow-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 3px;
+    }
     .svo-flow-btn { flex-shrink: 0; }
 
+    /* Interactive Story Walkthrough Strip */
     .svo-walkthrough {
       display: none;
       flex-direction: column;
@@ -145,7 +158,14 @@
       border: 1.5px solid var(--primary, var(--svo-primary));
     }
     .svo-walkthrough.is-open { display: flex; }
-    .svo-walk-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+    .svo-walk-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
     .svo-walk-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .svo-step-chip {
       cursor: pointer;
@@ -163,11 +183,25 @@
       color: var(--primary-foreground, var(--svo-primary-fg));
       font-weight: 600;
     }
-    .svo-walk-note { font-size: 12px; color: var(--muted-foreground, var(--svo-muted)); padding-top: 4px; border-top: 1px dashed var(--card-border, var(--svo-card-border)); }
+    .svo-walk-note {
+      font-size: 12px;
+      color: var(--muted-foreground, var(--svo-muted));
+      padding-top: 4px;
+      border-top: 1px dashed var(--card-border, var(--svo-card-border));
+    }
 
-    .svo-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-    @media (min-width: 980px) { .svo-main { grid-template-columns: minmax(0, 7.6fr) minmax(300px, 4.4fr); } }
+    /* Main 12-Col Workspace */
+    .svo-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (min-width: 980px) {
+      .svo-main { grid-template-columns: minmax(0, 7.6fr) minmax(300px, 4.4fr); }
+    }
 
+    /* Left Bento Layers */
     .svo-layers { display: flex; flex-direction: column; gap: 11px; min-width: 0; }
     .svo-layer {
       border-radius: 9px;
@@ -179,15 +213,28 @@
       gap: 9px;
     }
     .svo-layer--dashed { border-style: dashed; border-color: var(--border, var(--svo-border)); }
-    .svo-layer-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted-foreground, var(--svo-muted)); font-weight: 600; }
+    .svo-layer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted-foreground, var(--svo-muted));
+      font-weight: 600;
+    }
     .svo-layer-hint { font-weight: 400; }
 
     .svo-grid { display: grid; gap: 9px; grid-template-columns: minmax(0, 1fr); }
     @media (min-width: 620px) {
-      .svo-grid--cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .svo-grid--cols-2,
+      .svo-grid--cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1180px) {
       .svo-grid--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
+    /* Module Card */
     .svo-card {
       position: relative;
       cursor: pointer;
@@ -206,23 +253,87 @@
     .svo-card--modified { border-left-color: #d97706; }
     .svo-card--removed { border-left-color: #dc2626; border-style: dashed; border-left-style: solid; }
     .svo-card--unchanged { border-left-color: #94a3b8; }
-    .svo-card.is-selected { border-color: var(--primary, var(--svo-primary)); border-left-color: var(--primary, var(--svo-primary)); box-shadow: 0 0 0 1.5px var(--primary, var(--svo-primary)); }
+
+    .svo-card.is-selected {
+      border-color: var(--primary, var(--svo-primary));
+      border-left-color: var(--primary, var(--svo-primary));
+      box-shadow: 0 0 0 1.5px var(--primary, var(--svo-primary));
+    }
     .svo-card.is-dimmed { opacity: 0.24; }
 
-    .svo-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .svo-card-title { font-size: 13px; font-weight: 600; line-height: 1.35; }
-    .svo-card-badges { display: flex; flex-wrap: wrap; gap: 4px; flex-shrink: 0; }
-    .svo-tag { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+    .svo-card-top {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      min-width: 0;
+    }
+    .svo-card-title {
+      width: 100%;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    .svo-card-badges { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+    .svo-card-badges:empty { display: none; }
+    .svo-hover-rel {
+      position: absolute;
+      top: -9px;
+      right: 8px;
+      z-index: 4;
+      pointer-events: none;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: var(--card, var(--svo-card));
+      border: 1px solid var(--primary, var(--svo-primary));
+      color: var(--primary, var(--svo-primary));
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.12s ease;
+    }
+    .svo-hover-rel.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    .svo-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .svo-tag--added { background: rgba(22, 163, 74, 0.15); color: #15803d; border: 1px solid rgba(22, 163, 74, 0.45); }
     .svo-tag--modified { background: rgba(217, 119, 6, 0.15); color: #b45309; border: 1px solid rgba(217, 119, 6, 0.45); }
     .svo-tag--removed { background: rgba(220, 38, 38, 0.14); color: #b91c1c; border: 1px dashed rgba(220, 38, 38, 0.55); }
-    .svo-tag--step { background: var(--primary, var(--svo-primary)); color: var(--primary-foreground, var(--svo-primary-fg)); }
-    .svo-tag--rel { background: var(--sidebar, var(--svo-sidebar)); border: 1px solid var(--primary, var(--svo-primary)); color: var(--foreground, var(--svo-fg)); }
+    .svo-tag--step {
+      background: var(--primary, var(--svo-primary));
+      color: var(--primary-foreground, var(--svo-primary-fg));
+    }
+    .svo-tag--rel {
+      background: var(--sidebar, var(--svo-sidebar));
+      border: 1px solid var(--primary, var(--svo-primary));
+      color: var(--foreground, var(--svo-fg));
+    }
     body[data-standalone="dark"] .svo-tag--added { color: #4ade80; }
     body[data-standalone="dark"] .svo-tag--modified { color: #fbbf24; }
     body[data-standalone="dark"] .svo-tag--removed { color: #f87171; }
 
-    .svo-card-sub { margin: 0; font-size: 12px; color: var(--muted-foreground, var(--svo-muted)); line-height: 1.45; }
+    .svo-card-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted-foreground, var(--svo-muted));
+      line-height: 1.45;
+    }
     .svo-drill-btn {
       align-self: flex-start;
       margin-top: 3px;
@@ -237,17 +348,46 @@
     }
     .svo-drill-btn:hover { border-color: var(--primary, var(--svo-primary)); }
 
-    .svo-submap { display: none; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--card-border, var(--svo-card-border)); flex-direction: column; gap: 8px; }
+    /* Inline Drill-down Submap */
+    .svo-submap {
+      display: none;
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px solid var(--card-border, var(--svo-card-border));
+      flex-direction: column;
+      gap: 8px;
+    }
     .svo-submap.is-open { display: flex; }
-    .svo-submap-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; }
-    .svo-subgroup { border-radius: 6px; border: 1px solid var(--card-border, var(--svo-card-border)); border-left-width: 3px; background: var(--card, var(--svo-card)); padding: 8px 10px; font-size: 12px; }
+    .svo-submap-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .svo-subgroup {
+      border-radius: 6px;
+      border: 1px solid var(--card-border, var(--svo-card-border));
+      border-left-width: 3px;
+      background: var(--card, var(--svo-card));
+      padding: 8px 10px;
+      font-size: 12px;
+    }
     .svo-subgroup--added { border-left-color: #16a34a; }
     .svo-subgroup--modified { border-left-color: #d97706; }
     .svo-subgroup--removed { border-left-color: #dc2626; }
     .svo-subgroup--unchanged { border-left-color: #94a3b8; }
     .svo-subgroup-title { font-weight: 600; margin-bottom: 4px; }
-    .svo-subgroup-list { margin: 0; padding-left: 16px; color: var(--muted-foreground, var(--svo-muted)); display: flex; flex-direction: column; gap: 2px; }
+    .svo-subgroup-list {
+      margin: 0;
+      padding-left: 16px;
+      color: var(--muted-foreground, var(--svo-muted));
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
 
+    /* Right Sticky Inspector */
     .svo-inspector {
       border-radius: 9px;
       border: 1px solid var(--card-border, var(--svo-card-border));
@@ -257,26 +397,104 @@
       flex-direction: column;
       gap: 11px;
     }
-    @media (min-width: 980px) { .svo-inspector { position: sticky; top: 12px; } }
-    .svo-insp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--card-border, var(--svo-card-border)); font-size: 11.5px; color: var(--muted-foreground, var(--svo-muted)); font-weight: 600; }
+    @media (min-width: 980px) {
+      .svo-inspector { position: sticky; top: 12px; }
+    }
+    .svo-insp-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--card-border, var(--svo-card-border));
+      font-size: 11.5px;
+      color: var(--muted-foreground, var(--svo-muted));
+      font-weight: 600;
+    }
     .svo-insp-title { margin: 0; font-size: 15px; font-weight: 600; }
-    .svo-insp-summary { margin: 4px 0 0; font-size: 12.5px; color: var(--muted-foreground, var(--svo-muted)); line-height: 1.55; }
-    .svo-delta-callout { border-radius: 7px; padding: 9px 11px; font-size: 12px; border: 1px solid rgba(22, 163, 74, 0.45); background: rgba(22, 163, 74, 0.08); display: flex; flex-direction: column; gap: 3px; }
-    .svo-delta-callout--modified { border-color: rgba(217, 119, 6, 0.45); background: rgba(217, 119, 6, 0.08); }
-    .svo-delta-callout--removed { border-color: rgba(220, 38, 38, 0.45); background: rgba(220, 38, 38, 0.08); }
+    .svo-insp-summary {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--muted-foreground, var(--svo-muted));
+      line-height: 1.55;
+    }
+    .svo-delta-callout {
+      border-radius: 7px;
+      padding: 9px 11px;
+      font-size: 12px;
+      border: 1px solid rgba(22, 163, 74, 0.45);
+      background: rgba(22, 163, 74, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .svo-delta-callout--modified {
+      border-color: rgba(217, 119, 6, 0.45);
+      background: rgba(217, 119, 6, 0.08);
+    }
+    .svo-delta-callout--removed {
+      border-color: rgba(220, 38, 38, 0.45);
+      background: rgba(220, 38, 38, 0.08);
+    }
     .svo-sec-label { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
-    .svo-list { margin: 0; padding-left: 17px; font-size: 12px; color: var(--muted-foreground, var(--svo-muted)); display: flex; flex-direction: column; gap: 4px; }
+    .svo-list {
+      margin: 0;
+      padding-left: 17px;
+      font-size: 12px;
+      color: var(--muted-foreground, var(--svo-muted));
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
     .svo-rel-group { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--card-border, var(--svo-card-border)); }
     .svo-rel-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-    .svo-rel-chip { cursor: pointer; font-size: 11.5px; padding: 2px 8px; border-radius: 5px; border: 1px solid var(--border, var(--svo-border)); background: var(--sidebar, var(--svo-sidebar)); color: var(--foreground, var(--svo-fg)); }
+    .svo-rel-chip {
+      cursor: pointer;
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border, var(--svo-border));
+      background: var(--sidebar, var(--svo-sidebar));
+      color: var(--foreground, var(--svo-fg));
+    }
     .svo-rel-chip:hover { border-color: var(--primary, var(--svo-primary)); }
-    details.svo-exact { border-radius: 7px; border: 1px solid var(--card-border, var(--svo-card-border)); background: var(--sidebar, var(--svo-sidebar)); padding: 8px 11px; font-size: 12px; }
-    details.svo-exact > summary { cursor: pointer; font-weight: 600; user-select: none; }
-    .svo-exact-body { margin-top: 7px; display: flex; flex-direction: column; gap: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--code-foreground, var(--svo-code, inherit)); word-break: break-all; }
 
-    .svo-gov { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 6px; }
-    @media (min-width: 860px) { .svo-gov { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    .svo-gov-card { border-radius: 8px; border: 1px solid var(--card-border, var(--svo-card-border)); background: var(--card, var(--svo-card)); padding: 11px 13px; }
+    details.svo-exact {
+      border-radius: 7px;
+      border: 1px solid var(--card-border, var(--svo-card-border));
+      background: var(--sidebar, var(--svo-sidebar));
+      padding: 8px 11px;
+      font-size: 12px;
+    }
+    details.svo-exact > summary { cursor: pointer; font-weight: 600; user-select: none; }
+    .svo-exact-body {
+      margin-top: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--code-foreground, var(--svo-code, inherit));
+      word-break: break-all;
+    }
+
+    /* Governance Footer */
+    .svo-gov {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      padding-top: 6px;
+    }
+    @media (min-width: 860px) {
+      .svo-gov { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .svo-gov-card {
+      border-radius: 8px;
+      border: 1px solid var(--card-border, var(--svo-card-border));
+      background: var(--card, var(--svo-card));
+      padding: 11px 13px;
+    }
   </style>
 </head>
 <body>
@@ -288,7 +506,7 @@
           <span id="ui-change-id" class="svo-change-id"></span>
         </h1>
         <div class="svo-top-actions">
-          <a href="https://github.com/L0st1/spec-visual-overview" target="_blank" rel="noopener" class="svo-btn" style="text-decoration:none;">GitHub 仓库</a>
+          <a class="svo-btn" href="https://github.com/L0st1/spec-visual-overview" target="_blank" rel="noopener" style="text-decoration:none;">GitHub 仓库</a>
           <button type="button" id="btn-reset" class="svo-btn">重置全景</button>
           <button type="button" id="btn-theme" class="svo-btn" style="display:none;">切换深浅色</button>
         </div>
@@ -379,11 +597,20 @@
           "subtitle": "多维检索条件编排与列表只读浏览",
           "status": "unchanged",
           "upstream": [],
-          "downstream": ["query-ctrl", "export-drawer-ui"],
+          "downstream": [
+            "query-ctrl",
+            "export-drawer-ui"
+          ],
           "inspector": {
             "summary": "既有订单列表主视图，负责组装筛选参数快照。",
-            "points": ["保持既有筛选条件序列化格式不变，直接复用于异步导出请求"],
-            "exactLayer": { "files": ["src/pages/orders/OrderListPage.vue"] }
+            "points": [
+              "保持既有筛选条件序列化格式不变，直接复用于异步导出请求"
+            ],
+            "exactLayer": {
+              "files": [
+                "src/pages/orders/OrderListPage.vue"
+              ]
+            }
           }
         },
         {
@@ -392,14 +619,25 @@
           "subtitle": "提交导出令牌 · 实时进度轮询 · 一键下载临时制品",
           "status": "modified",
           "statusLabel": "~改为异步抽屉",
-          "upstream": ["order-list-ui"],
-          "downstream": ["export-ctrl", "obj-store"],
+          "upstream": [
+            "order-list-ui"
+          ],
+          "downstream": [
+            "export-ctrl",
+            "obj-store"
+          ],
           "inspector": {
             "summary": "由原先同步转圈等待改造为非阻塞的导出任务状态抽屉。",
             "deltaTitle": "🟡 前端交互改造效果",
             "deltaDetail": "点击导出后立即打开抽屉展示排队/分片进度百分比，完成后弹出 24h 签名下载按钮，期间可自由切换页面。",
-            "points": ["轮询间隔 2 秒，进入终态（成功/失败）立即停止轮询"],
-            "exactLayer": { "files": ["src/pages/orders/OrderExportDrawer.vue"] }
+            "points": [
+              "轮询间隔 2 秒，进入终态（成功/失败）立即停止轮询"
+            ],
+            "exactLayer": {
+              "files": [
+                "src/pages/orders/OrderExportDrawer.vue"
+              ]
+            }
           }
         }
       ]
@@ -415,12 +653,22 @@
           "title": "订单分页查询控制器",
           "subtitle": "在线毫秒级分页查询服务",
           "status": "unchanged",
-          "upstream": ["order-list-ui"],
-          "downstream": ["order-db"],
+          "upstream": [
+            "order-list-ui"
+          ],
+          "downstream": [
+            "order-db"
+          ],
           "inspector": {
             "summary": "既有在线列表查询端点，与导出链路连接池隔离。",
-            "points": ["不改动在线列表查询 SQL 与缓存策略"],
-            "exactLayer": { "contracts": ["GET /api/v1/orders"] }
+            "points": [
+              "不改动在线列表查询 SQL 与缓存策略"
+            ],
+            "exactLayer": {
+              "contracts": [
+                "GET /api/v1/orders"
+              ]
+            }
           }
         },
         {
@@ -429,8 +677,13 @@
           "subtitle": "5 分钟同条件指纹复用 · 任务登记与进度查询",
           "status": "added",
           "statusLabel": "+新增幂等控制",
-          "upstream": ["export-drawer-ui"],
-          "downstream": ["export-worker", "order-db"],
+          "upstream": [
+            "export-drawer-ui"
+          ],
+          "downstream": [
+            "export-worker",
+            "order-db"
+          ],
           "submap": {
             "buttonText": "展开幂等判定与并发限流子规则",
             "title": "异步导出控制器内部校验分支",
@@ -459,10 +712,18 @@
             "summary": "负责对筛选快照计算幂等指纹，拦截重复点击并派发后台任务。",
             "deltaTitle": "🟢 新增幂等与调度接口",
             "deltaDetail": "5 分钟窗口内相同筛选条件直接返回既有 jobId（零重复建任务）；返回 202 Accepted。",
-            "points": ["单用户并发活跃导出任务上限 3 个，超限返回 429", "旧版同步导出路由统一返回 410 Gone"],
+            "points": [
+              "单用户并发活跃导出任务上限 3 个，超限返回 429",
+              "旧版同步导出路由统一返回 410 Gone"
+            ],
             "exactLayer": {
-              "files": ["backend/orders/export_controller.py"],
-              "contracts": ["POST /api/v2/orders/exports", "GET /api/v2/orders/exports/{jobId}"]
+              "files": [
+                "backend/orders/export_controller.py"
+              ],
+              "contracts": [
+                "POST /api/v2/orders/exports",
+                "GET /api/v2/orders/exports/{jobId}"
+              ]
             }
           }
         },
@@ -472,14 +733,25 @@
           "subtitle": "每批 2000 行恒定低内存拉取 · 流式写 CSV 上传",
           "status": "added",
           "statusLabel": "+新增后台工作器",
-          "upstream": ["export-ctrl"],
-          "downstream": ["order-db", "obj-store"],
+          "upstream": [
+            "export-ctrl"
+          ],
+          "downstream": [
+            "order-db",
+            "obj-store"
+          ],
           "inspector": {
             "summary": "独立后台进程，使用主键游标从只读从库分批读取并流式写入对象存储。",
             "deltaTitle": "🟢 新增恒定内存流式导出与孤儿恢复",
             "deltaDetail": "百万行导出内存峰值稳定在 40MB 以内；支持 heartbeat 超时孤儿任务自动重入队列（最多重试 2 次）。",
-            "points": ["每完成一个分片更新已导出行数与心跳时间"],
-            "exactLayer": { "files": ["backend/workers/order_export_worker.py"] }
+            "points": [
+              "每完成一个分片更新已导出行数与心跳时间"
+            ],
+            "exactLayer": {
+              "files": [
+                "backend/workers/order_export_worker.py"
+              ]
+            }
           }
         }
       ]
@@ -497,14 +769,24 @@
           "subtitle": "orders 既有只读从库 + 新增 export_jobs 台账表",
           "status": "modified",
           "statusLabel": "~新增任务表",
-          "upstream": ["query-ctrl", "export-ctrl", "export-worker"],
+          "upstream": [
+            "query-ctrl",
+            "export-ctrl",
+            "export-worker"
+          ],
           "downstream": [],
           "inspector": {
             "summary": "复用只读从库执行游标扫描，主库仅记录轻量任务状态行。",
             "deltaTitle": "🟡 新增 export_jobs 状态表",
             "deltaDetail": "记录 job_id、query_fingerprint、status、progress_pct、heartbeat_at 与 download_key。",
-            "points": ["既有 orders 表结构与索引零改动"],
-            "exactLayer": { "files": ["migrations/018_create_export_jobs.sql"] }
+            "points": [
+              "既有 orders 表结构与索引零改动"
+            ],
+            "exactLayer": {
+              "files": [
+                "migrations/018_create_export_jobs.sql"
+              ]
+            }
           }
         },
         {
@@ -512,12 +794,21 @@
           "title": "对象存储临时下载桶",
           "subtitle": "存放流式 CSV 制品 · 签发短期下载凭证并 24h 清理",
           "status": "unchanged",
-          "upstream": ["export-worker", "export-drawer-ui"],
+          "upstream": [
+            "export-worker",
+            "export-drawer-ui"
+          ],
           "downstream": [],
           "inspector": {
             "summary": "复用既有私有对象存储桶与生命周期过期策略。",
-            "points": ["下载链接有效期 15 分钟，桶对象 24 小时自动淘汰"],
-            "exactLayer": { "contracts": ["S3 Presigned GET (TTL 900s)"] }
+            "points": [
+              "下载链接有效期 15 分钟，桶对象 24 小时自动淘汰"
+            ],
+            "exactLayer": {
+              "contracts": [
+                "S3 Presigned GET (TTL 900s)"
+              ]
+            }
           }
         }
       ]
@@ -529,11 +820,31 @@
       "label": "① 改后：幂等派发与流式导出主链路",
       "summary": "用户发起导出后经指纹去重、后台游标分片写出并生成临时签名下载链接的完整闭环。",
       "steps": [
-        { "nodeId": "order-list-ui", "badge": "① 选定筛选条件", "note": "在列表页组合时间与状态筛选条件并点击导出" },
-        { "nodeId": "export-drawer-ui", "badge": "② 打开进度抽屉", "note": "非阻塞唤起导出抽屉，提交筛选快照" },
-        { "nodeId": "export-ctrl", "badge": "③ 指纹幂等登记", "note": "5 分钟同条件直接复用任务，否则新建 pending 任务返回 202" },
-        { "nodeId": "export-worker", "badge": "④ 游标流式分片", "note": "每批 2000 行扫描只读从库并流式上传 CSV" },
-        { "nodeId": "obj-store", "badge": "⑤ 签发链接下载", "note": "抽屉轮询到 100% 后通过短效签名直连对象存储下载" }
+        {
+          "nodeId": "order-list-ui",
+          "badge": "① 选定筛选条件",
+          "note": "在列表页组合时间与状态筛选条件并点击导出"
+        },
+        {
+          "nodeId": "export-drawer-ui",
+          "badge": "② 打开进度抽屉",
+          "note": "非阻塞唤起导出抽屉，提交筛选快照"
+        },
+        {
+          "nodeId": "export-ctrl",
+          "badge": "③ 指纹幂等登记",
+          "note": "5 分钟同条件直接复用任务，否则新建 pending 任务返回 202"
+        },
+        {
+          "nodeId": "export-worker",
+          "badge": "④ 游标流式分片",
+          "note": "每批 2000 行扫描只读从库并流式上传 CSV"
+        },
+        {
+          "nodeId": "obj-store",
+          "badge": "⑤ 签发链接下载",
+          "note": "抽屉轮询到 100% 后通过短效签名直连对象存储下载"
+        }
       ]
     },
     {
@@ -541,16 +852,34 @@
       "label": "② 改后：重复点击幂等拦截流",
       "summary": "连续多次点击导出或刷新页面后重点时，零重复扫描数据库。",
       "steps": [
-        { "nodeId": "export-drawer-ui", "badge": "① 重复点击导出", "note": "同一筛选条件下用户再次点击导出" },
-        { "nodeId": "export-ctrl", "badge": "② 命中既有指纹", "note": "查出 5 分钟内活跃或已完成的同指纹任务，直接返回原 jobId" },
-        { "nodeId": "order-db", "badge": "③ 零额外大表扫描", "note": "仅执行一次主键/唯一索引点查，保护从库连接池" }
+        {
+          "nodeId": "export-drawer-ui",
+          "badge": "① 重复点击导出",
+          "note": "同一筛选条件下用户再次点击导出"
+        },
+        {
+          "nodeId": "export-ctrl",
+          "badge": "② 命中既有指纹",
+          "note": "查出 5 分钟内活跃或已完成的同指纹任务，直接返回原 jobId"
+        },
+        {
+          "nodeId": "order-db",
+          "badge": "③ 零额外大表扫描",
+          "note": "仅执行一次主键/唯一索引点查，保护从库连接池"
+        }
       ]
     }
   ],
   "governance": {
-    "nonGoals": ["本期不支持自定义列拖拽模板与定时邮件推送"],
-    "risks": ["Worker 进程异常重启 → 基于 heartbeat_at 超时扫描自动回收孤儿任务重跑"],
-    "decisions": ["当前方案无待决分叉，可直接审阅并投入实施。"]
+    "nonGoals": [
+      "本期不支持自定义列拖拽模板与定时邮件推送"
+    ],
+    "risks": [
+      "Worker 进程异常重启 → 基于 heartbeat_at 超时扫描自动回收孤儿任务重跑"
+    ],
+    "decisions": [
+      "当前方案无待决分叉，可直接审阅并投入实施。"
+    ]
   }
 }
   </script>
@@ -606,13 +935,19 @@
 
       document.getElementById("ui-title").textContent = MODEL.title || "Spec 架构可视化审阅";
       const changeIdEl = document.getElementById("ui-change-id");
-      if (MODEL.changeId) changeIdEl.textContent = MODEL.changeId;
-      else changeIdEl.style.display = "none";
+      if (MODEL.changeId) {
+        changeIdEl.textContent = MODEL.changeId;
+      } else {
+        changeIdEl.style.display = "none";
+      }
       document.getElementById("ui-goal").textContent = MODEL.goal || "";
       const storageMeta = MODEL.impactSummary && MODEL.impactSummary.storageAndContract;
       const metaEl = document.getElementById("ui-storage-meta");
-      if (storageMeta) metaEl.textContent = "存储与契约影响：" + storageMeta;
-      else metaEl.style.display = "none";
+      if (storageMeta) {
+        metaEl.textContent = "存储与契约影响：" + storageMeta;
+      } else {
+        metaEl.style.display = "none";
+      }
 
       const pillsEl = document.getElementById("ui-stat-pills");
       const addPill = (cls, text, onClick) => {
@@ -624,7 +959,9 @@
       };
       addPill("svo-pill--added", "+新增 " + counts.added, () => activateMode("delta"));
       addPill("svo-pill--modified", "~改造 " + counts.modified, () => activateMode("delta"));
-      if (counts.removed > 0) addPill("svo-pill--removed", "-移除 " + counts.removed, () => activateMode("delta"));
+      if (counts.removed > 0) {
+        addPill("svo-pill--removed", "-移除 " + counts.removed, () => activateMode("delta"));
+      }
       addPill("svo-pill--unchanged", "既有基座 " + counts.unchanged, () => activateMode("all"));
 
       const flowBar = document.getElementById("ui-flow-bar");
@@ -696,6 +1033,11 @@
           top.appendChild(badgeWrap);
           card.appendChild(top);
 
+          const hoverRel = document.createElement("span");
+          hoverRel.className = "svo-hover-rel";
+          hoverRel.setAttribute("aria-hidden", "true");
+          card.appendChild(hoverRel);
+
           const sub = document.createElement("p");
           sub.className = "svo-card-sub";
           sub.textContent = node.subtitle || "";
@@ -726,14 +1068,20 @@
 
           card.addEventListener("click", () => selectNode(node.id));
           card.addEventListener("mouseenter", () => {
-            if (currentMode === "all") { hoveredNodeId = node.id; refreshCanvas(); }
+            if (currentMode === "all") {
+              hoveredNodeId = node.id;
+              refreshCanvas();
+            }
           });
           card.addEventListener("mouseleave", () => {
-            if (currentMode === "all" && hoveredNodeId === node.id) { hoveredNodeId = null; refreshCanvas(); }
+            if (currentMode === "all" && hoveredNodeId === node.id) {
+              hoveredNodeId = null;
+              refreshCanvas();
+            }
           });
 
           grid.appendChild(card);
-          cardElements.set(node.id, { card, badgeWrap });
+          cardElements.set(node.id, { card, badgeWrap, hoverRel });
         });
 
         sec.appendChild(grid);
@@ -783,11 +1131,12 @@
 
       const govContainer = document.getElementById("ui-gov");
       const gov = MODEL.governance || {};
-      [
+      const govSections = [
         { title: "🚫 明确不做（Non-Goals）", items: gov.nonGoals || [] },
         { title: "🛡️ 关键风险与工程兜底", items: gov.risks || [] },
         { title: "📌 待审阅确认决策", items: gov.decisions || [] },
-      ].forEach((gs) => {
+      ];
+      govSections.forEach((gs) => {
         if (!gs.items.length) return;
         const box = document.createElement("div");
         box.className = "svo-gov-card";
@@ -814,10 +1163,19 @@
 
         document.getElementById("insp-layer").textContent = nodeLayerMap.get(nodeId) || "";
         const stBadge = document.getElementById("insp-status-badge");
-        if (st === "added") { stBadge.className = "svo-tag svo-tag--added"; stBadge.textContent = defaultStatusBadgeText(node); }
-        else if (st === "modified") { stBadge.className = "svo-tag svo-tag--modified"; stBadge.textContent = defaultStatusBadgeText(node); }
-        else if (st === "removed") { stBadge.className = "svo-tag svo-tag--removed"; stBadge.textContent = defaultStatusBadgeText(node); }
-        else { stBadge.className = "svo-tag"; stBadge.textContent = "既有不变基座"; }
+        if (st === "added") {
+          stBadge.className = "svo-tag svo-tag--added";
+          stBadge.textContent = defaultStatusBadgeText(node);
+        } else if (st === "modified") {
+          stBadge.className = "svo-tag svo-tag--modified";
+          stBadge.textContent = defaultStatusBadgeText(node);
+        } else if (st === "removed") {
+          stBadge.className = "svo-tag svo-tag--removed";
+          stBadge.textContent = defaultStatusBadgeText(node);
+        } else {
+          stBadge.className = "svo-tag";
+          stBadge.textContent = "既有不变基座";
+        }
 
         document.getElementById("insp-title").textContent = node.title;
         document.getElementById("insp-summary").textContent = insp.summary || node.subtitle || "";
@@ -825,8 +1183,15 @@
         const deltaBox = document.getElementById("insp-delta-box");
         if (insp.deltaDetail) {
           deltaBox.style.display = "flex";
-          deltaBox.className = "svo-delta-callout" + (st === "modified" ? " svo-delta-callout--modified" : st === "removed" ? " svo-delta-callout--removed" : "");
-          document.getElementById("insp-delta-title").textContent = insp.deltaTitle || (st === "added" ? "🟢 本次新增与改后效果" : "🟡 本次改造与改后效果");
+          deltaBox.className =
+            "svo-delta-callout" +
+            (st === "modified"
+              ? " svo-delta-callout--modified"
+              : st === "removed"
+              ? " svo-delta-callout--removed"
+              : "");
+          document.getElementById("insp-delta-title").textContent =
+            insp.deltaTitle || (st === "added" ? "🟢 本次新增与改后效果" : "🟡 本次改造与改后效果");
           document.getElementById("insp-delta-detail").textContent = insp.deltaDetail;
         } else {
           deltaBox.style.display = "none";
@@ -834,14 +1199,21 @@
 
         const ptsEl = document.getElementById("insp-points");
         ptsEl.innerHTML = "";
-        (insp.points || []).forEach((p) => { const li = document.createElement("li"); li.textContent = p; ptsEl.appendChild(li); });
+        (insp.points || []).forEach((p) => {
+          const li = document.createElement("li");
+          li.textContent = p;
+          ptsEl.appendChild(li);
+        });
 
         const fillRelChips = (wrapId, chipsId, ids) => {
           const wrap = document.getElementById(wrapId);
           const container = document.getElementById(chipsId);
           container.innerHTML = "";
           const validIds = (ids || []).filter((id) => nodeMap.has(id));
-          if (!validIds.length) { wrap.style.display = "none"; return; }
+          if (!validIds.length) {
+            wrap.style.display = "none";
+            return;
+          }
           wrap.style.display = "block";
           validIds.forEach((tid) => {
             const target = nodeMap.get(tid);
@@ -859,14 +1231,25 @@
         const exactEl = document.getElementById("insp-exact");
         exactEl.innerHTML = "";
         const exact = insp.exactLayer || {};
-        (exact.files || []).forEach((f) => { const d = document.createElement("div"); d.textContent = "📄 " + f; exactEl.appendChild(d); });
-        (exact.contracts || []).forEach((c) => { const d = document.createElement("div"); d.textContent = "⚙️ " + c; exactEl.appendChild(d); });
+        (exact.files || []).forEach((f) => {
+          const d = document.createElement("div");
+          d.textContent = "📄 " + f;
+          exactEl.appendChild(d);
+        });
+        (exact.contracts || []).forEach((c) => {
+          const d = document.createElement("div");
+          d.textContent = "⚙️ " + c;
+          exactEl.appendChild(d);
+        });
       }
 
       function renderWalkthrough() {
         const walkBox = document.getElementById("ui-walkthrough");
         const flow = flowDefs.get(currentMode);
-        if (!flow || !Array.isArray(flow.steps) || !flow.steps.length) { walkBox.classList.remove("is-open"); return; }
+        if (!flow || !Array.isArray(flow.steps) || !flow.steps.length) {
+          walkBox.classList.remove("is-open");
+          return;
+        }
         walkBox.classList.add("is-open");
         document.getElementById("ui-walk-summary").textContent = flow.summary || flow.label;
 
@@ -878,49 +1261,102 @@
           chip.className = "svo-step-chip" + (idx === currentFlowStepIdx ? " is-current" : "");
           const target = nodeMap.get(st.nodeId);
           chip.textContent = (st.badge || ("步骤 " + (idx + 1))) + (target ? (" · " + target.title) : "");
-          chip.addEventListener("click", () => { currentFlowStepIdx = idx; selectNode(st.nodeId, true); });
+          chip.addEventListener("click", () => {
+            currentFlowStepIdx = idx;
+            selectNode(st.nodeId, true);
+          });
           stepsContainer.appendChild(chip);
         });
 
         const activeStep = flow.steps[currentFlowStepIdx] || flow.steps[0];
-        document.getElementById("ui-walk-note").textContent = (activeStep.badge ? activeStep.badge + "：" : "") + (activeStep.note || "");
+        document.getElementById("ui-walk-note").textContent =
+          (activeStep.badge ? activeStep.badge + "：" : "") + (activeStep.note || "");
       }
 
-      function refreshCanvas() {
-        flowBar.querySelectorAll(".svo-flow-btn").forEach((btn) => btn.classList.toggle("is-active", btn.getAttribute("data-mode") === currentMode));
+        let lastBadgeModeKey = null;
+        function syncCardBadges(activeFlow, flowStepMap) {
+          const modeKey = currentMode;
+          if (lastBadgeModeKey === modeKey) return;
+          lastBadgeModeKey = modeKey;
+          cardElements.forEach(({ badgeWrap }, id) => {
+            const node = nodeMap.get(id);
+            const st = node.status || "unchanged";
+            badgeWrap.innerHTML = "";
+            const addTag = (cls, txt) => {
+              if (!txt) return;
+              const sp = document.createElement("span");
+              sp.className = "svo-tag " + cls;
+              sp.textContent = txt;
+              badgeWrap.appendChild(sp);
+            };
+            if (activeFlow && flowStepMap.has(id)) {
+              addTag("svo-tag--step", flowStepMap.get(id));
+            }
+            const deltaTxt = defaultStatusBadgeText(node);
+            if (deltaTxt && st !== "unchanged") {
+              addTag("svo-tag--" + st, deltaTxt);
+            }
+          });
+        }
+
+        function refreshCanvas() {
+        flowBar.querySelectorAll(".svo-flow-btn").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.getAttribute("data-mode") === currentMode);
+        });
+
         const activeFlow = flowDefs.get(currentMode);
         const flowStepMap = new Map();
         if (activeFlow && Array.isArray(activeFlow.steps)) {
           activeFlow.steps.forEach((s) => {
-            if (!flowStepMap.has(s.nodeId)) flowStepMap.set(s.nodeId, s.badge);
-            else flowStepMap.set(s.nodeId, flowStepMap.get(s.nodeId) + " / " + s.badge);
+            if (!flowStepMap.has(s.nodeId)) {
+              flowStepMap.set(s.nodeId, s.badge);
+            } else {
+              flowStepMap.set(s.nodeId, flowStepMap.get(s.nodeId) + " / " + s.badge);
+            }
           });
         }
+
+        syncCardBadges(activeFlow, flowStepMap);
+
         const hoverNode = hoveredNodeId ? nodeMap.get(hoveredNodeId) : null;
         const hoverUp = new Set(hoverNode ? (hoverNode.upstream || []) : []);
         const hoverDown = new Set(hoverNode ? (hoverNode.downstream || []) : []);
 
-        cardElements.forEach(({ card, badgeWrap }, id) => {
+        cardElements.forEach(({ card, hoverRel }, id) => {
           const node = nodeMap.get(id);
           const st = node.status || "unchanged";
           card.classList.toggle("is-selected", id === selectedNodeId);
-          badgeWrap.innerHTML = "";
-          const addTag = (cls, txt) => { if (!txt) return; const sp = document.createElement("span"); sp.className = "svo-tag " + cls; sp.textContent = txt; badgeWrap.appendChild(sp); };
 
-          if (activeFlow && flowStepMap.has(id)) addTag("svo-tag--step", flowStepMap.get(id));
-          else if (hoverNode && id !== hoveredNodeId) {
-            if (hoverUp.has(id)) addTag("svo-tag--rel", "⬆ 上游");
-            if (hoverDown.has(id)) addTag("svo-tag--rel", "⬇ 下游");
+          if (!activeFlow && hoverNode && id !== hoveredNodeId) {
+            const isUp = hoverUp.has(id);
+            const isDown = hoverDown.has(id);
+            if (isUp && isDown) {
+              hoverRel.textContent = "⇅ 上下游";
+              hoverRel.classList.add("is-visible");
+            } else if (isUp) {
+              hoverRel.textContent = "⬆ 上游";
+              hoverRel.classList.add("is-visible");
+            } else if (isDown) {
+              hoverRel.textContent = "⬇ 下游";
+              hoverRel.classList.add("is-visible");
+            } else {
+              hoverRel.classList.remove("is-visible");
+            }
+          } else {
+            hoverRel.classList.remove("is-visible");
           }
-          const deltaTxt = defaultStatusBadgeText(node);
-          if (deltaTxt && st !== "unchanged") addTag("svo-tag--" + st, deltaTxt);
 
           let dimmed = false;
-          if (hoverNode) dimmed = id !== hoveredNodeId && !hoverUp.has(id) && !hoverDown.has(id);
-          else if (currentMode === "delta") dimmed = st === "unchanged";
-          else if (activeFlow) dimmed = !flowStepMap.has(id);
+          if (hoverNode) {
+            dimmed = id !== hoveredNodeId && !hoverUp.has(id) && !hoverDown.has(id);
+          } else if (currentMode === "delta") {
+            dimmed = st === "unchanged";
+          } else if (activeFlow) {
+            dimmed = !flowStepMap.has(id);
+          }
           card.classList.toggle("is-dimmed", dimmed);
         });
+
         renderWalkthrough();
       }
 
@@ -942,11 +1378,16 @@
         currentFlowStepIdx = 0;
         if (modeId === "delta") {
           for (const [id, node] of nodeMap.entries()) {
-            if (node.status === "added" || node.status === "modified") { selectedNodeId = id; break; }
+            if (node.status === "added" || node.status === "modified") {
+              selectedNodeId = id;
+              break;
+            }
           }
         } else if (flowDefs.has(modeId)) {
           const flow = flowDefs.get(modeId);
-          if (flow.steps && flow.steps[0]) selectedNodeId = flow.steps[0].nodeId;
+          if (flow.steps && flow.steps[0]) {
+            selectedNodeId = flow.steps[0].nodeId;
+          }
         }
         renderInspector(selectedNodeId);
         refreshCanvas();
